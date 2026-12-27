@@ -1,4 +1,4 @@
-```html
+صيدليات البقلاوي 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -17,6 +17,10 @@
         body {
             font-family: 'Cairo', sans-serif;
             background-color: #f1f5f9;
+        }
+        svg {
+            max-width: 28px;
+            max-height: 28px;
         }
         ::-webkit-scrollbar {
             width: 8px;
@@ -50,7 +54,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight">نظام جرد الأصناف ومطابقة الأرصدة</h1>
-                    <p class="text-xs sm:text-sm text-slate-300">يدعم تعدد ملفات الجرد وحساب فرق العبوات وفرق الوحدات بشكل مستقل</p>
+                    <p class="text-xs sm:text-sm text-slate-300">يدعم تعدد ملفات الجرد، معامل التحويل، وحساب فرق العبوات والوحدات</p>
                 </div>
             </div>
 
@@ -159,21 +163,21 @@
                 <p class="text-xs font-semibold text-indigo-600 mb-1">تم جردها</p>
                 <p id="statCounted" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm bg-amber-50/40">
-                <p class="text-xs font-semibold text-amber-700 mb-1">متبقي</p>
-                <p id="statRemaining" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</p>
+            <div class="bg-white rounded-2xl p-4 border border-orange-200 shadow-sm bg-orange-50/50">
+                <p class="text-xs font-semibold text-orange-800 mb-1">متبقي</p>
+                <p id="statRemaining" class="text-2xl sm:text-3xl font-extrabold text-orange-700">0</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm bg-emerald-50/40">
-                <p class="text-xs font-semibold text-emerald-700 mb-1">مطابق</p>
-                <p id="statMatched" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</p>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm bg-slate-50/60">
+                <p class="text-xs font-semibold text-slate-700 mb-1">مطابق</p>
+                <p id="statMatched" class="text-2xl sm:text-3xl font-extrabold text-slate-700">0</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm bg-rose-50/40">
-                <p class="text-xs font-semibold text-rose-700 mb-1">عجز</p>
-                <p id="statShortage" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</p>
+            <div class="bg-white rounded-2xl p-4 border border-red-200 shadow-sm bg-red-50/50">
+                <p class="text-xs font-semibold text-red-800 mb-1">عجز</p>
+                <p id="statShortage" class="text-2xl sm:text-3xl font-extrabold text-red-700">0</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm bg-blue-50/40">
-                <p class="text-xs font-semibold text-blue-700 mb-1">زيادة</p>
-                <p id="statSurplus" class="text-2xl sm:text-3xl font-extrabold text-blue-600">0</p>
+            <div class="bg-white rounded-2xl p-4 border border-green-200 shadow-sm bg-green-50/50">
+                <p class="text-xs font-semibold text-green-800 mb-1">زيادة</p>
+                <p id="statSurplus" class="text-2xl sm:text-3xl font-extrabold text-green-700">0</p>
             </div>
         </section>
 
@@ -216,7 +220,7 @@
                         <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs text-slate-400 font-semibold">كود الصنف</span>
-                                <span id="activeItemStatusBadge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-slate-700 text-slate-200">متبقي</span>
+                                <span id="activeItemStatusBadge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-orange-100 text-orange-800">متبقي</span>
                             </div>
                             <p id="activeItemCode" class="text-2xl font-mono font-extrabold text-amber-400 mb-3">---</p>
                             <span class="text-xs text-slate-400 font-semibold block mb-1">اسم الصنف</span>
@@ -244,7 +248,7 @@
 
                     <!-- Actual Count Inputs -->
                     <div class="lg:col-span-7 space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label for="actualPacksInput" class="block text-sm font-bold text-slate-700 mb-1.5">الكمية الفعلية (عبوات)</label>
                                 <input id="actualPacksInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-2xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
@@ -252,6 +256,10 @@
                             <div>
                                 <label for="actualUnitsInput" class="block text-sm font-bold text-slate-700 mb-1.5">الكمية الفعلية (وحدات)</label>
                                 <input id="actualUnitsInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-2xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+                            </div>
+                            <div>
+                                <label for="conversionFactorInput" class="block text-sm font-bold text-slate-700 mb-1.5">معامل التحويل (وحدات/علبة)</label>
+                                <input id="conversionFactorInput" type="number" step="1" min="0" placeholder="0" class="w-full px-4 py-3.5 bg-amber-50/50 border-2 border-amber-300 rounded-xl text-2xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:bg-white transition" />
                             </div>
                         </div>
 
@@ -299,11 +307,11 @@
 
                 <div class="flex flex-wrap items-center gap-2" id="filterButtons">
                     <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">الكل</button>
-                    <button type="button" data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">متبقي</button>
+                    <button type="button" data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#FFEDD5] text-[#9A3412] border border-orange-200 hover:bg-orange-200/70 transition">متبقي</button>
                     <button type="button" data-filter="counted" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">تم جردها</button>
-                    <button type="button" data-filter="matched" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">مطابق</button>
-                    <button type="button" data-filter="shortage" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">عجز</button>
-                    <button type="button" data-filter="surplus" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">زيادة</button>
+                    <button type="button" data-filter="matched" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#F1F5F9] text-[#334155] border border-slate-300 hover:bg-slate-200 transition">مطابق</button>
+                    <button type="button" data-filter="shortage" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#FEE2E2] text-[#991B1B] border border-red-200 hover:bg-red-200/70 transition">عجز</button>
+                    <button type="button" data-filter="surplus" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#DCFCE7] text-[#166534] border border-green-200 hover:bg-green-200/70 transition">زيادة</button>
                 </div>
             </div>
 
@@ -316,6 +324,7 @@
                             <th class="px-4 py-3 min-w-[200px]">اسم الصنف</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الدفتري (عبوات/وحدات)</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الفعلي (عبوات/وحدات)</th>
+                            <th class="px-4 py-3 whitespace-nowrap text-center">معامل التحويل</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">فرق العبوات</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">فرق الوحدات</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الحالة</th>
@@ -339,14 +348,14 @@
         (function () {
             'use strict';
 
-            const STORAGE_KEY = 'multi_inventory_audit_v2';
+            const STORAGE_KEY = 'multi_inventory_audit_v3';
             const DEMO_SESSION_NAME = 'بيانات_تجريبية.xlsx';
 
             const DEMO_ITEMS = [
-                { code: '114', name: 'بنادول إكسترا 24 قرص', bookPacks: 10, bookUnits: 2 },
-                { code: '205', name: 'أوجمنتين 1 جم 14 قرص', bookPacks: 5, bookUnits: 0 },
-                { code: '312', name: 'كونكور 5 مجم 30 قرص', bookPacks: 8, bookUnits: 1 },
-                { code: '408', name: 'فولتارين 100 مجم لبوس', bookPacks: 12, bookUnits: 0 }
+                { code: '114', name: 'بنادول إكسترا 24 قرص', bookPacks: 10, bookUnits: 2, conversionFactor: 3 },
+                { code: '205', name: 'أوجمنتين 1 جم 14 قرص', bookPacks: 5, bookUnits: 0, conversionFactor: 0 },
+                { code: '312', name: 'كونكور 5 مجم 30 قرص', bookPacks: 8, bookUnits: 1, conversionFactor: 0 },
+                { code: '408', name: 'فولتارين 100 مجم لبوس', bookPacks: 12, bookUnits: 0, conversionFactor: 0 }
             ];
 
             const DEMO_STOCK = [
@@ -360,7 +369,7 @@
                 isDemoStock: true,
                 stockMap: {},
                 activeSessionName: '',
-                sessions: {} // { [fileName]: { fileName, isDemo, items: [], currentIndex: 0, filter: 'all', updatedAt } }
+                sessions: {}
             };
 
             function getActiveSession() {
@@ -393,7 +402,6 @@
                 }, 3000);
             }
 
-            // Clean Excel numeric codes (e.g. 114.0 -> 114) while preserving strings
             function normalizeCode(val) {
                 if (val === null || val === undefined) return '';
                 let s = String(val).trim();
@@ -478,6 +486,7 @@
                                 name: item.name,
                                 bookPacks: item.bookPacks,
                                 bookUnits: item.bookUnits,
+                                conversionFactor: item.conversionFactor || 0,
                                 actualPacks: null,
                                 actualUnits: null,
                                 counted: false
@@ -493,7 +502,7 @@
                 return (n > 0 ? '+' : '') + n;
             }
 
-            // Calculate independent diffs for packs & units
+            // Calculate diffs with optional conversionFactor (units per pack)
             function calculateItemDiff(item) {
                 if (!item || !item.counted) {
                     return {
@@ -507,8 +516,25 @@
                     };
                 }
 
-                const dp = +(parseNum(item.actualPacks) - parseNum(item.bookPacks)).toFixed(4);
-                const du = +(parseNum(item.actualUnits) - parseNum(item.bookUnits)).toFixed(4);
+                const sysBox = parseNum(item.bookPacks);
+                const sysUnit = parseNum(item.bookUnits);
+                const actBox = parseNum(item.actualPacks);
+                const actUnit = parseNum(item.actualUnits);
+                const k = Math.trunc(parseNum(item.conversionFactor));
+
+                let dp = 0;
+                let du = 0;
+
+                if (k > 1) {
+                    const totalSys = (sysBox * k) + sysUnit;
+                    const totalAct = (actBox * k) + actUnit;
+                    const totalDiff = totalAct - totalSys;
+                    dp = Math.trunc(totalDiff / k);
+                    du = totalDiff % k;
+                } else {
+                    dp = +(actBox - sysBox).toFixed(4);
+                    du = +(actUnit - sysUnit).toFixed(4);
+                }
 
                 const packsStatus = dp === 0 ? 'matched' : (dp < 0 ? 'shortage' : 'surplus');
                 const unitsStatus = du === 0 ? 'matched' : (du < 0 ? 'shortage' : 'surplus');
@@ -537,29 +563,29 @@
             function getDiffStyle(status) {
                 if (status === 'matched') {
                     return {
-                        card: 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-center transition-colors',
-                        text: 'text-emerald-700 font-bold',
+                        card: 'rounded-2xl p-4 border-2 border-slate-300 bg-[#F1F5F9] text-[#334155] text-center transition-colors',
+                        text: 'text-[#334155] font-bold',
                         label: 'مطابق'
                     };
                 }
                 if (status === 'shortage') {
                     return {
-                        card: 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 text-center transition-colors',
-                        text: 'text-rose-700 font-bold',
+                        card: 'rounded-2xl p-4 border-2 border-red-300 bg-[#FEE2E2] text-[#991B1B] text-center transition-colors',
+                        text: 'text-[#991B1B] font-bold',
                         label: 'عجز'
                     };
                 }
                 if (status === 'surplus') {
                     return {
-                        card: 'rounded-2xl p-4 border-2 border-blue-300 bg-blue-50 text-blue-900 text-center transition-colors',
-                        text: 'text-blue-700 font-bold',
+                        card: 'rounded-2xl p-4 border-2 border-green-300 bg-[#DCFCE7] text-[#166534] text-center transition-colors',
+                        text: 'text-[#166534] font-bold',
                         label: 'زيادة'
                     };
                 }
                 return {
-                    card: 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-slate-700 text-center transition-colors',
-                    text: 'text-slate-400',
-                    label: 'في انتظار الإدخال'
+                    card: 'rounded-2xl p-4 border-2 border-orange-200 bg-[#FFEDD5] text-[#9A3412] text-center transition-colors',
+                    text: 'text-[#9A3412]',
+                    label: 'متبقي'
                 };
             }
 
@@ -703,15 +729,16 @@
 
                 const pRaw = document.getElementById('actualPacksInput').value;
                 const uRaw = document.getElementById('actualUnitsInput').value;
+                const kRaw = document.getElementById('conversionFactorInput').value;
 
                 if (pRaw === '' && uRaw === '') {
                     const neutral = getDiffStyle('pending');
                     packsCard.className = neutral.card;
                     packsVal.textContent = '--';
-                    packsStatus.textContent = 'في انتظار الإدخال';
+                    packsStatus.textContent = 'متبقي';
                     unitsCard.className = neutral.card;
                     unitsVal.textContent = '--';
-                    unitsStatus.textContent = 'في انتظار الإدخال';
+                    unitsStatus.textContent = 'متبقي';
                     return;
                 }
 
@@ -721,6 +748,7 @@
                     bookUnits: item.bookUnits,
                     actualPacks: pRaw === '' ? 0 : parseNum(pRaw),
                     actualUnits: uRaw === '' ? 0 : parseNum(uRaw),
+                    conversionFactor: kRaw === '' ? 0 : parseNum(kRaw),
                     counted: true
                 });
 
@@ -748,9 +776,10 @@
                     document.getElementById('stockRefBox').classList.add('hidden');
                     document.getElementById('actualPacksInput').value = '';
                     document.getElementById('actualUnitsInput').value = '';
+                    document.getElementById('conversionFactorInput').value = '';
                     const badge = document.getElementById('activeItemStatusBadge');
-                    badge.textContent = 'لا يوجد';
-                    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-700 text-slate-200';
+                    badge.textContent = 'متبقي';
+                    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-[#FFEDD5] text-[#9A3412]';
                     updateLiveDiffPreview();
                     return;
                 }
@@ -766,7 +795,6 @@
                 document.getElementById('activeBookPacks').textContent = parseNum(item.bookPacks);
                 document.getElementById('activeBookUnits').textContent = parseNum(item.bookUnits);
 
-                // Lookup in Stock reference DB (read-only reference)
                 const stockRefBox = document.getElementById('stockRefBox');
                 const stockRefText = document.getElementById('stockRefText');
                 const stockMatch = appState.stockMap[normalizeCode(item.code)];
@@ -779,21 +807,22 @@
 
                 document.getElementById('actualPacksInput').value = item.actualPacks !== null && item.actualPacks !== undefined ? item.actualPacks : '';
                 document.getElementById('actualUnitsInput').value = item.actualUnits !== null && item.actualUnits !== undefined ? item.actualUnits : '';
+                document.getElementById('conversionFactorInput').value = item.conversionFactor ? item.conversionFactor : '';
 
                 const statusBadge = document.getElementById('activeItemStatusBadge');
                 const diff = calculateItemDiff(item);
                 if (diff.overallStatus === 'matched') {
                     statusBadge.textContent = 'مطابق';
-                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500 text-white';
+                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-[#F1F5F9] text-[#334155]';
                 } else if (diff.overallStatus === 'shortage') {
                     statusBadge.textContent = 'عجز';
-                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-rose-500 text-white';
+                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-[#FEE2E2] text-[#991B1B]';
                 } else if (diff.overallStatus === 'surplus') {
                     statusBadge.textContent = 'زيادة';
-                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-blue-500 text-white';
+                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-[#DCFCE7] text-[#166534]';
                 } else {
                     statusBadge.textContent = 'متبقي';
-                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-700 text-slate-200';
+                    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-[#FFEDD5] text-[#9A3412]';
                 }
 
                 updateLiveDiffPreview();
@@ -804,9 +833,9 @@
                 const currentFilter = session ? (session.filter || 'all') : 'all';
                 document.querySelectorAll('.filter-btn').forEach(btn => {
                     if (btn.dataset.filter === currentFilter) {
-                        btn.classList.add('bg-slate-900', 'text-white');
+                        btn.classList.add('ring-2', 'ring-slate-900', 'ring-offset-1');
                     } else {
-                        btn.classList.remove('bg-slate-900', 'text-white');
+                        btn.classList.remove('ring-2', 'ring-slate-900', 'ring-offset-1');
                     }
                 });
             }
@@ -817,7 +846,7 @@
                 const session = getActiveSession();
 
                 if (!session || session.items.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف في الجلسة الحالية.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف في الجلسة الحالية.</td></tr>';
                     return;
                 }
 
@@ -835,7 +864,7 @@
                 }
 
                 if (filtered.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف مطابقة للفلتر الحالي.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف مطابقة للفلتر الحالي.</td></tr>';
                     return;
                 }
 
@@ -845,19 +874,28 @@
                     const pStyle = getDiffStyle(diff.packsStatus);
                     const uStyle = getDiffStyle(diff.unitsStatus);
 
-                    let badgeClass = 'bg-amber-100 text-amber-800';
-                    if (diff.overallStatus === 'matched') badgeClass = 'bg-emerald-100 text-emerald-800';
-                    else if (diff.overallStatus === 'shortage') badgeClass = 'bg-rose-100 text-rose-800';
-                    else if (diff.overallStatus === 'surplus') badgeClass = 'bg-blue-100 text-blue-800';
+                    let rowBg = 'bg-[#FFEDD5]/50 hover:bg-[#FFEDD5]';
+                    let badgeClass = 'bg-[#FFEDD5] text-[#9A3412] border border-orange-200';
+                    if (diff.overallStatus === 'matched') {
+                        rowBg = 'bg-[#F1F5F9]/60 hover:bg-[#F1F5F9]';
+                        badgeClass = 'bg-[#F1F5F9] text-[#334155] border border-slate-300';
+                    } else if (diff.overallStatus === 'shortage') {
+                        rowBg = 'bg-[#FEE2E2]/60 hover:bg-[#FEE2E2]';
+                        badgeClass = 'bg-[#FEE2E2] text-[#991B1B] border border-red-200';
+                    } else if (diff.overallStatus === 'surplus') {
+                        rowBg = 'bg-[#DCFCE7]/60 hover:bg-[#DCFCE7]';
+                        badgeClass = 'bg-[#DCFCE7] text-[#166534] border border-green-200';
+                    }
 
                     const tr = document.createElement('tr');
-                    tr.className = `cursor-pointer hover:bg-indigo-50/70 transition ${isActive ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : ''}`;
+                    tr.className = `cursor-pointer transition ${rowBg} ${isActive ? 'ring-2 ring-inset ring-indigo-500' : ''}`;
                     tr.innerHTML = `
-                        <td class="px-4 py-3 text-slate-500 font-mono text-xs">${idx + 1}</td>
+                        <td class="px-4 py-3 text-slate-600 font-mono text-xs">${idx + 1}</td>
                         <td class="px-4 py-3 font-mono font-bold text-slate-800">${item.code}</td>
                         <td class="px-4 py-3 font-semibold text-slate-800">${item.name}</td>
-                        <td class="px-4 py-3 text-center font-mono text-slate-600">${parseNum(item.bookPacks)} / ${parseNum(item.bookUnits)}</td>
+                        <td class="px-4 py-3 text-center font-mono text-slate-700">${parseNum(item.bookPacks)} / ${parseNum(item.bookUnits)}</td>
                         <td class="px-4 py-3 text-center font-mono font-semibold text-slate-800">${item.counted ? (parseNum(item.actualPacks) + ' / ' + parseNum(item.actualUnits)) : '--'}</td>
+                        <td class="px-4 py-3 text-center font-mono text-slate-700">${item.conversionFactor ? parseNum(item.conversionFactor) : '--'}</td>
                         <td class="px-4 py-3 text-center font-mono text-sm ${pStyle.text}">${diff.counted ? formatSigned(diff.diffPacks) : '--'}</td>
                         <td class="px-4 py-3 text-center font-mono text-sm ${uStyle.text}">${diff.counted ? formatSigned(diff.diffUnits) : '--'}</td>
                         <td class="px-4 py-3 text-center">
@@ -912,6 +950,7 @@
 
                 const pRaw = document.getElementById('actualPacksInput').value;
                 const uRaw = document.getElementById('actualUnitsInput').value;
+                const kRaw = document.getElementById('conversionFactorInput').value;
 
                 if (pRaw === '' && uRaw === '') {
                     showToast('يرجى إدخال الكمية الفعلية (عبوات أو وحدات) أولاً.', 'warning');
@@ -921,6 +960,7 @@
                 const item = session.items[session.currentIndex];
                 item.actualPacks = pRaw === '' ? 0 : parseNum(pRaw);
                 item.actualUnits = uRaw === '' ? 0 : parseNum(uRaw);
+                item.conversionFactor = kRaw === '' ? 0 : Math.max(0, Math.trunc(parseNum(kRaw)));
                 item.counted = true;
                 session.updatedAt = new Date().toISOString();
 
@@ -938,7 +978,6 @@
             }
 
             function bindEvents() {
-                // Upload Variable Inventory File (creates/switches session by filename)
                 document.getElementById('inventoryFileInput').addEventListener('change', function (e) {
                     const file = e.target.files[0];
                     if (!file) return;
@@ -954,11 +993,13 @@
                             if (!code && !name) return;
                             const bookPacks = parseNum(findColumnValue(row, ['الرصيد - عبوات', 'رصيد عبوات', 'عبوات']));
                             const bookUnits = parseNum(findColumnValue(row, ['الرصيد - وحدات', 'رصيد وحدات', 'وحدات']));
+                            const conversionFactor = Math.max(0, Math.trunc(parseNum(findColumnValue(row, ['معامل التحويل', 'معامل', 'factor']))));
                             newItems.push({
                                 code: code || name,
                                 name: name || code,
                                 bookPacks,
                                 bookUnits,
+                                conversionFactor,
                                 actualPacks: null,
                                 actualUnits: null,
                                 counted: false
@@ -970,7 +1011,6 @@
                             return;
                         }
 
-                        // Remove demo session automatically once user uploads a real file
                         if (appState.sessions[DEMO_SESSION_NAME] && appState.sessions[DEMO_SESSION_NAME].isDemo) {
                             delete appState.sessions[DEMO_SESSION_NAME];
                         }
@@ -978,7 +1018,6 @@
                         const fileName = file.name;
                         const existingSession = appState.sessions[fileName];
 
-                        // Preserve previously counted values if same filename is re-uploaded
                         if (existingSession && !existingSession.isDemo) {
                             const prevMap = {};
                             existingSession.items.forEach(it => {
@@ -989,6 +1028,7 @@
                                 if (prev && prev.counted) {
                                     it.actualPacks = prev.actualPacks;
                                     it.actualUnits = prev.actualUnits;
+                                    it.conversionFactor = prev.conversionFactor || it.conversionFactor;
                                     it.counted = true;
                                 }
                             });
@@ -1011,7 +1051,6 @@
                     e.target.value = '';
                 });
 
-                // Upload Stock Reference Database (strictly reference only)
                 document.getElementById('stockFileInput').addEventListener('change', function (e) {
                     const file = e.target.files[0];
                     if (!file) return;
@@ -1039,8 +1078,7 @@
                     e.target.value = '';
                 });
 
-                // Live diff inputs
-                ['actualPacksInput', 'actualUnitsInput'].forEach(id => {
+                ['actualPacksInput', 'actualUnitsInput', 'conversionFactorInput'].forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('input', updateLiveDiffPreview);
                     el.addEventListener('keydown', e => {
@@ -1065,7 +1103,6 @@
                     showToast('تم مسح جرد الصنف الحالي.', 'info');
                 });
 
-                // Navigation
                 document.getElementById('prevItemBtn').addEventListener('click', () => {
                     const session = getActiveSession();
                     if (session && session.currentIndex > 0) {
@@ -1083,7 +1120,6 @@
                     }
                 });
 
-                // Search strictly inside current inventory session
                 const searchInput = document.getElementById('quickSearchInput');
                 const searchDropdown = document.getElementById('searchDropdown');
 
@@ -1136,7 +1172,6 @@
                     }
                 });
 
-                // Filters
                 document.querySelectorAll('.filter-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const session = getActiveSession();
@@ -1147,7 +1182,6 @@
                     });
                 });
 
-                // Export Excel named automatically after current session file + date
                 document.getElementById('exportBtn').addEventListener('click', () => {
                     const session = getActiveSession();
                     if (!session || session.items.length === 0) {
@@ -1164,6 +1198,7 @@
                             'الرصيد الدفتري - وحدات': parseNum(item.bookUnits),
                             'الجرد الفعلي - عبوات': item.counted ? parseNum(item.actualPacks) : '',
                             'الجرد الفعلي - وحدات': item.counted ? parseNum(item.actualUnits) : '',
+                            'معامل التحويل': item.conversionFactor ? parseNum(item.conversionFactor) : 0,
                             'فرق العبوات': diff.counted ? diff.diffPacks : '',
                             'فرق الوحدات': diff.counted ? diff.diffUnits : '',
                             'الحالة': diff.overallLabel
@@ -1179,14 +1214,12 @@
                     showToast(`تم تصدير: تقرير_جرد_${baseName}_${dateStr}.xlsx`, 'success');
                 });
 
-                // Reset Demo
                 document.getElementById('resetDemoBtn').addEventListener('click', () => {
                     initDemoData();
                     renderAll();
                     showToast('تم تحميل البيانات التجريبية.', 'info');
                 });
 
-                // Clear all data & sessions
                 document.getElementById('clearAllDataBtn').addEventListener('click', () => {
                     localStorage.removeItem(STORAGE_KEY);
                     appState = {
@@ -1212,4 +1245,3 @@
     </script>
 </body>
 </html>
-```
