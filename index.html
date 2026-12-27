@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام جرد الغوالي ومطابقة الأرصدة</title>
+    <title>نظام جرد الأصناف ومطابقة الأرصدة</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS for Excel Import/Export -->
@@ -49,8 +49,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">نظام جرد الغوالي ومطابقة الأرصدة</h1>
-                    <p class="text-xs sm:text-sm text-slate-300">مطابقة الأرصدة الدفترية مع الجرد الفعلي وحساب العجز والزيادة فوراً</p>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">نظام جرد الأصناف ومطابقة الأرصدة</h1>
+                    <p class="text-xs sm:text-sm text-slate-300">يدعم تعدد ملفات الجرد وحساب فرق العبوات وفرق الوحدات بشكل مستقل</p>
                 </div>
             </div>
 
@@ -67,11 +67,11 @@
                     </svg>
                     بيانات تجريبية
                 </button>
-                <button id="clearDataBtn" type="button" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 active:scale-95 transition text-white px-3 py-2 rounded-xl font-medium text-sm">
+                <button id="clearAllDataBtn" type="button" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 active:scale-95 transition text-white px-3 py-2 rounded-xl font-medium text-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
-                    إعادة تعيين البيانات
+                    مسح الكل
                 </button>
             </div>
         </div>
@@ -80,55 +80,79 @@
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
 
+        <!-- Demo Notice Banner -->
+        <div id="demoNoticeBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 flex items-center gap-3 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="text-sm">
+                <span class="font-bold">تنبيه:</span> هذه <span class="font-bold underline">بيانات تجريبية</span> للتجربة السريعة فقط، وستختفي تلقائياً بمجرد رفع ملف الجرد الفعلي الخاص بك (مثل <span class="font-mono font-semibold">غوالي.xlsx</span> أو <span class="font-mono font-semibold">أجهزة.xlsx</span>).
+            </div>
+        </div>
+
         <!-- File Upload Cards -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Ghawali File (Primary List) -->
+            <!-- Variable Inventory File -->
             <div class="bg-white rounded-2xl p-5 border-2 border-indigo-200 shadow-sm hover:border-indigo-400 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base flex-wrap">
                         <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
-                        ملف الغوالي (غوالي.xlsx)
-                        <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">القائمة الأساسية</span>
+                        ملف الجرد المطلوب (متغير)
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">المصدر الوحيد للأصناف</span>
                     </h2>
-                    <span id="ghawaliStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">تجريبي</span>
+                    <span id="inventoryStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">تجريبي</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">الأعمدة: كود الصنف، إسم الصنف، الرصيد - عبوات، الرصيد - وحدات.</p>
-                <label for="ghawaliFileInput" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-indigo-300 hover:border-indigo-500 rounded-xl cursor-pointer bg-indigo-50/50 hover:bg-indigo-50 transition">
+                <p class="text-xs text-slate-500 mb-3">ارفع أي ملف (مثل: غوالي.xlsx، أجهزة.xlsx). تُحفظ كل جلسة جرد باسم الملف بشكل منفصل.</p>
+                <label for="inventoryFileInput" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-indigo-300 hover:border-indigo-500 rounded-xl cursor-pointer bg-indigo-50/50 hover:bg-indigo-50 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-indigo-600 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
-                    <p class="text-sm font-bold text-indigo-800">اضغط لرفع ملف غوالي.xlsx</p>
-                    <p id="ghawaliFileName" class="text-xs text-slate-500 mt-0.5">بيانات تجريبية محملة حالياً</p>
-                    <input id="ghawaliFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                    <p class="text-sm font-bold text-indigo-800">اضغط لرفع ملف جرد جديد (.xlsx / .csv)</p>
+                    <p id="inventoryFileName" class="text-xs text-slate-500 mt-0.5">بيانات تجريبية</p>
+                    <input id="inventoryFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
                 </label>
             </div>
 
-            <!-- Stock File (Reference Database) -->
+            <!-- Stock Reference File -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-300 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base flex-wrap">
                         <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm font-bold">2</span>
-                        ملف Stock (stock.xlsx)
-                        <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">قاعدة بيانات مرجعية</span>
+                        قاعدة البيانات المرجعية (stock.xlsx)
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">مرجع فقط</span>
                     </h2>
-                    <span id="stockStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">تجريبي</span>
+                    <span id="stockStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">تجريبي</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">الأعمدة: كود الصنف، إسم الصنف (للبحث المرجعي وإضافة صنف عند الحاجة).</p>
+                <p class="text-xs text-slate-500 mb-3">يُستخدم فقط للبحث عن كود/اسم الصنف وإظهاره كمرجع داخل البطاقة دون إضافته لقائمة الجرد.</p>
                 <label for="stockFileInput" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-xl cursor-pointer bg-emerald-50/40 hover:bg-emerald-50 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-emerald-600 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
-                    <p class="text-sm font-bold text-emerald-800">اضغط لرفع ملف stock.xlsx</p>
-                    <p id="stockFileName" class="text-xs text-slate-500 mt-0.5">بيانات تجريبية محملة حالياً</p>
+                    <p class="text-sm font-bold text-emerald-800">اضغط لرفع ملف stock.xlsx المرجعي</p>
+                    <p id="stockFileName" class="text-xs text-slate-500 mt-0.5">بيانات تجريبية</p>
                     <input id="stockFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
                 </label>
             </div>
         </section>
 
+        <!-- Saved Inventory Sessions Bar -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                    </svg>
+                    جلسات الجرد المحفوظة في المتصفح:
+                </h2>
+                <span class="text-xs text-slate-500">اضغط على أي جلسة للتنقل إليها دون فقدان تقدّم الملفات الأخرى.</span>
+            </div>
+            <div id="sessionsListBar" class="flex flex-wrap items-center gap-2"></div>
+        </section>
+
         <!-- Statistics Bar -->
         <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي أصناف الغوالي</p>
+                <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي أصناف الجلسة</p>
                 <p id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm">
@@ -163,7 +187,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <input id="quickSearchInput" type="text" placeholder="ابحث بالكود أو الاسم في الغوالي (أو قاعدة بيانات Stock)..." class="w-full pr-10 pl-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                    <input id="quickSearchInput" type="text" placeholder="ابحث بالكود أو الاسم داخل ملف الجرد الحالي..." class="w-full pr-10 pl-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
                     <div id="searchDropdown" class="hidden absolute top-full right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
                 </div>
 
@@ -200,7 +224,7 @@
                         </div>
 
                         <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-                            <p class="text-xs font-bold text-indigo-800 mb-3">الرصيد الدفتري في الغوالي</p>
+                            <p class="text-xs font-bold text-indigo-800 mb-3">الرصيد الدفتري في ملف الجرد الحالي</p>
                             <div class="grid grid-cols-2 gap-3 text-center">
                                 <div class="bg-white rounded-xl p-3 border border-indigo-100 shadow-sm">
                                     <span class="block text-xs text-slate-500 mb-1">عبوات</span>
@@ -211,45 +235,41 @@
                                     <span id="activeBookUnits" class="text-2xl font-extrabold text-indigo-700">0</span>
                                 </div>
                             </div>
-                            <div id="stockRefBox" class="hidden mt-3 pt-3 border-t border-indigo-200/70 text-xs text-indigo-900 flex items-center justify-between gap-2">
-                                <span>مرجع قاعدة بيانات Stock:</span>
-                                <span id="stockRefText" class="font-bold bg-white px-2.5 py-1 rounded-lg border border-indigo-200">---</span>
+                            <div id="stockRefBox" class="hidden mt-3 pt-3 border-t border-indigo-200/70 text-xs text-indigo-900 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <span class="font-semibold">مرجع قاعدة بيانات Stock:</span>
+                                <span id="stockRefText" class="font-bold bg-white px-2.5 py-1 rounded-lg border border-indigo-200 text-slate-800">---</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Actual Count Inputs -->
                     <div class="lg:col-span-7 space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="actualPacksInput" class="block text-sm font-bold text-slate-700 mb-1.5">الكمية الفعلية (عبوات)</label>
-                                <input id="actualPacksInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 rounded-xl text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+                                <input id="actualPacksInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-2xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
                             </div>
                             <div>
                                 <label for="actualUnitsInput" class="block text-sm font-bold text-slate-700 mb-1.5">الكمية الفعلية (وحدات)</label>
-                                <input id="actualUnitsInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 rounded-xl text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
-                            </div>
-                            <div>
-                                <label for="conversionFactorInput" class="block text-sm font-bold text-slate-700 mb-1.5">
-                                    معامل التحويل <span class="text-xs font-normal text-slate-400">(وحدة/عبوة)</span>
-                                </label>
-                                <input id="conversionFactorInput" type="number" step="any" min="1" placeholder="اختياري" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 rounded-xl text-lg font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+                                <input id="actualUnitsInput" type="number" step="any" min="0" placeholder="0" class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-2xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
                             </div>
                         </div>
 
-                        <!-- Instant Difference Card -->
-                        <div id="diffDisplayCard" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
-                            <div>
-                                <p class="text-xs font-bold opacity-80 mb-0.5">الفرق الفوري (الفعلي - الدفتري)</p>
-                                <p id="diffStatusText" class="text-lg font-extrabold">أدخل الكمية الفعلية لحساب الفرق</p>
+                        <!-- Two Independent Difference Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div id="diffPacksCard" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-center transition-colors">
+                                <p class="text-xs font-bold opacity-80 mb-1">فرق العبوات (الفعلي − الدفتري)</p>
+                                <p id="diffPacksValue" class="text-3xl font-extrabold font-mono">--</p>
+                                <p id="diffPacksStatus" class="text-xs font-bold mt-1 opacity-80">في انتظار الإدخال</p>
                             </div>
-                            <div class="text-center bg-white/90 px-5 py-2.5 rounded-xl border border-black/5 shadow-sm">
-                                <span id="diffValueText" class="text-2xl font-extrabold font-mono inline-block">--</span>
-                                <span id="diffUnitLabel" class="text-xs font-semibold block opacity-80">عبوات / وحدات</span>
+                            <div id="diffUnitsCard" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-center transition-colors">
+                                <p class="text-xs font-bold opacity-80 mb-1">فرق الوحدات (الفعلي − الدفتري)</p>
+                                <p id="diffUnitsValue" class="text-3xl font-extrabold font-mono">--</p>
+                                <p id="diffUnitsStatus" class="text-xs font-bold mt-1 opacity-80">في انتظار الإدخال</p>
                             </div>
                         </div>
 
-                        <!-- Buttons -->
+                        <!-- Action Buttons -->
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <button id="saveAndNextBtn" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white px-6 py-3.5 rounded-xl font-bold text-base shadow-md flex items-center justify-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -273,7 +293,7 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-800">جدول ملخص أصناف الغوالي</h2>
+                    <h2 id="tableSessionTitle" class="text-lg font-bold text-slate-800">جدول ملخص الأصناف</h2>
                     <p class="text-xs text-slate-500">اضغط على أي صف للانتقال السريع إلى الصنف وتعديل جرده.</p>
                 </div>
 
@@ -289,14 +309,15 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-right">
-                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-xs uppercase">
+                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-xs">
                         <tr>
                             <th class="px-4 py-3 whitespace-nowrap">#</th>
                             <th class="px-4 py-3 whitespace-nowrap">كود الصنف</th>
                             <th class="px-4 py-3 min-w-[200px]">اسم الصنف</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الدفتري (عبوات/وحدات)</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الفعلي (عبوات/وحدات)</th>
-                            <th class="px-4 py-3 whitespace-nowrap text-center">الفرق</th>
+                            <th class="px-4 py-3 whitespace-nowrap text-center">فرق العبوات</th>
+                            <th class="px-4 py-3 whitespace-nowrap text-center">فرق الوحدات</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">الحالة</th>
                         </tr>
                     </thead>
@@ -310,7 +331,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            يعمل بالكامل داخل المتصفح مع حفظ تلقائي في localStorage ودعم كامل لملفات Excel.
+            يعمل بالكامل داخل المتصفح مع حفظ مستقل لكل ملف جرد في localStorage ودعم كامل لملفات Excel.
         </div>
     </footer>
 
@@ -318,35 +339,41 @@
         (function () {
             'use strict';
 
-            const STORAGE_KEY = 'ghawali_inventory_clean_v1';
+            const STORAGE_KEY = 'multi_inventory_audit_v2';
+            const DEMO_SESSION_NAME = 'بيانات_تجريبية.xlsx';
 
-            const DEMO_GHAWALI = [
+            const DEMO_ITEMS = [
                 { code: '114', name: 'بنادول إكسترا 24 قرص', bookPacks: 10, bookUnits: 2 },
                 { code: '205', name: 'أوجمنتين 1 جم 14 قرص', bookPacks: 5, bookUnits: 0 },
                 { code: '312', name: 'كونكور 5 مجم 30 قرص', bookPacks: 8, bookUnits: 1 },
-                { code: '408', name: 'فولتارين 100 مجم لبوس', bookPacks: 12, bookUnits: 0 },
-                { code: '519', name: 'أوميبرازول 20 مجم 14 كبسولة', bookPacks: 6, bookUnits: 3 }
+                { code: '408', name: 'فولتارين 100 مجم لبوس', bookPacks: 12, bookUnits: 0 }
             ];
 
             const DEMO_STOCK = [
-                { code: '114', name: 'بنادول إكسترا 24 قرص' },
-                { code: '205', name: 'أوجمنتين 1 جم 14 قرص' },
-                { code: '312', name: 'كونكور 5 مجم 30 قرص' },
-                { code: '999', name: 'صنف مرجعي من قاعدة بيانات Stock' }
+                { code: '114', name: 'بنادول إكسترا 24 قرص (مرجع)' },
+                { code: '205', name: 'أوجمنتين 1 جم 14 قرص (مرجع)' },
+                { code: '999', name: 'صنف إضافي في stock فقط لا يظهر في الجرد' }
             ];
 
-            let state = {
-                ghawaliFileName: '',
+            let appState = {
                 stockFileName: '',
-                isDemoGhawali: true,
                 isDemoStock: true,
                 stockMap: {},
-                items: [],
-                currentIndex: 0,
-                filter: 'all'
+                activeSessionName: '',
+                sessions: {} // { [fileName]: { fileName, isDemo, items: [], currentIndex: 0, filter: 'all', updatedAt } }
             };
 
-            // Toast notification helper
+            function getActiveSession() {
+                if (!appState.activeSessionName || !appState.sessions[appState.activeSessionName]) {
+                    return null;
+                }
+                return appState.sessions[appState.activeSessionName];
+            }
+
+            function stripExtension(fileName) {
+                return String(fileName || 'جرد').replace(/\.(xlsx|xls|csv)$/i, '').trim() || 'جرد';
+            }
+
             function showToast(message, type) {
                 const container = document.getElementById('toastContainer');
                 if (!container) return;
@@ -366,7 +393,7 @@
                 }, 3000);
             }
 
-            // Clean Excel item codes (e.g., 114.0 -> 114) while preserving strings
+            // Clean Excel numeric codes (e.g. 114.0 -> 114) while preserving strings
             function normalizeCode(val) {
                 if (val === null || val === undefined) return '';
                 let s = String(val).trim();
@@ -376,7 +403,6 @@
                 return s;
             }
 
-            // Normalize Arabic text/headers (remove tatweel and extra spaces)
             function normalizeText(str) {
                 if (str === null || str === undefined) return '';
                 return String(str)
@@ -386,14 +412,12 @@
                     .toLowerCase();
             }
 
-            // Preserve decimals for quantities & balances
             function parseNum(val) {
                 if (val === null || val === undefined || val === '') return 0;
                 const n = parseFloat(String(val).replace(/,/g, '').trim());
                 return isNaN(n) ? 0 : n;
             }
 
-            // Find column value flexibly ignoring tatweel/extra spaces
             function findColumnValue(row, possibleKeys) {
                 const rowKeys = Object.keys(row);
                 for (let i = 0; i < possibleKeys.length; i++) {
@@ -408,7 +432,7 @@
 
             function saveState() {
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 } catch (err) {
                     console.error('localStorage save failed:', err);
                 }
@@ -419,13 +443,9 @@
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) return false;
                     const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.items)) {
-                        state = parsed;
-                        if (!state.stockMap || typeof state.stockMap !== 'object') {
-                            state.stockMap = {};
-                        }
-                        if (!state.filter) state.filter = 'all';
-                        if (typeof state.currentIndex !== 'number') state.currentIndex = 0;
+                    if (parsed && typeof parsed === 'object' && parsed.sessions) {
+                        appState = parsed;
+                        if (!appState.stockMap) appState.stockMap = {};
                         return true;
                     }
                 } catch (err) {
@@ -441,121 +461,214 @@
                     stockMap[code] = { code: code, name: s.name };
                 });
 
-                state = {
-                    ghawaliFileName: 'بيانات تجريبية (غوالي.xlsx)',
+                appState = {
                     stockFileName: 'بيانات تجريبية (stock.xlsx)',
-                    isDemoGhawali: true,
                     isDemoStock: true,
                     stockMap: stockMap,
-                    items: DEMO_GHAWALI.map(item => ({
-                        code: normalizeCode(item.code),
-                        name: item.name,
-                        bookPacks: item.bookPacks,
-                        bookUnits: item.bookUnits,
-                        actualPacks: null,
-                        actualUnits: null,
-                        conversionFactor: null,
-                        counted: false
-                    })),
-                    currentIndex: 0,
-                    filter: 'all'
+                    activeSessionName: DEMO_SESSION_NAME,
+                    sessions: {
+                        [DEMO_SESSION_NAME]: {
+                            fileName: DEMO_SESSION_NAME,
+                            isDemo: true,
+                            currentIndex: 0,
+                            filter: 'all',
+                            updatedAt: new Date().toISOString(),
+                            items: DEMO_ITEMS.map(item => ({
+                                code: normalizeCode(item.code),
+                                name: item.name,
+                                bookPacks: item.bookPacks,
+                                bookUnits: item.bookUnits,
+                                actualPacks: null,
+                                actualUnits: null,
+                                counted: false
+                            }))
+                        }
+                    }
                 };
                 saveState();
             }
 
+            function formatSigned(num) {
+                const n = +(num.toFixed(4));
+                return (n > 0 ? '+' : '') + n;
+            }
+
+            // Calculate independent diffs for packs & units
             function calculateItemDiff(item) {
                 if (!item || !item.counted) {
                     return {
-                        status: 'pending',
-                        label: 'متبقي',
-                        displayText: '--',
-                        isConverted: false
+                        counted: false,
+                        diffPacks: null,
+                        diffUnits: null,
+                        packsStatus: 'pending',
+                        unitsStatus: 'pending',
+                        overallStatus: 'pending',
+                        overallLabel: 'متبقي'
                     };
                 }
 
-                const bp = parseNum(item.bookPacks);
-                const bu = parseNum(item.bookUnits);
-                const ap = parseNum(item.actualPacks);
-                const au = parseNum(item.actualUnits);
-                const conv = parseNum(item.conversionFactor);
+                const dp = +(parseNum(item.actualPacks) - parseNum(item.bookPacks)).toFixed(4);
+                const du = +(parseNum(item.actualUnits) - parseNum(item.bookUnits)).toFixed(4);
 
-                if (conv > 0) {
-                    const totalBook = (bp * conv) + bu;
-                    const totalActual = (ap * conv) + au;
-                    const diff = +(totalActual - totalBook).toFixed(4);
-                    let status = 'matched';
-                    let label = 'مطابق';
-                    if (diff < 0) {
-                        status = 'shortage';
-                        label = 'عجز';
-                    } else if (diff > 0) {
-                        status = 'surplus';
-                        label = 'زيادة';
-                    }
-                    return {
-                        status: status,
-                        label: label,
-                        displayText: (diff > 0 ? '+' : '') + diff + ' وحدة',
-                        isConverted: true
-                    };
+                const packsStatus = dp === 0 ? 'matched' : (dp < 0 ? 'shortage' : 'surplus');
+                const unitsStatus = du === 0 ? 'matched' : (du < 0 ? 'shortage' : 'surplus');
+
+                let overallStatus = 'matched';
+                let overallLabel = 'مطابق';
+                if (dp < 0 || du < 0) {
+                    overallStatus = 'shortage';
+                    overallLabel = 'عجز';
+                } else if (dp > 0 || du > 0) {
+                    overallStatus = 'surplus';
+                    overallLabel = 'زيادة';
                 }
 
-                const dp = +(ap - bp).toFixed(4);
-                const du = +(au - bu).toFixed(4);
-                let status = 'matched';
-                let label = 'مطابق';
-                if (dp < 0 || (dp === 0 && du < 0)) {
-                    status = 'shortage';
-                    label = 'عجز';
-                } else if (dp > 0 || (dp === 0 && du > 0)) {
-                    status = 'surplus';
-                    label = 'زيادة';
-                }
-
-                const signP = dp > 0 ? '+' : '';
-                const signU = du > 0 ? '+' : '';
                 return {
-                    status: status,
-                    label: label,
-                    displayText: `${signP}${dp} عبوة / ${signU}${du} وحدة`,
-                    isConverted: false
+                    counted: true,
+                    diffPacks: dp,
+                    diffUnits: du,
+                    packsStatus,
+                    unitsStatus,
+                    overallStatus,
+                    overallLabel
                 };
             }
 
-            function renderBadges() {
-                const gBadge = document.getElementById('ghawaliStatusBadge');
-                const sBadge = document.getElementById('stockStatusBadge');
-                document.getElementById('ghawaliFileName').textContent = state.ghawaliFileName || 'لم يتم رفع ملف بعد';
-                document.getElementById('stockFileName').textContent = state.stockFileName || 'لم يتم رفع ملف بعد';
+            function getDiffStyle(status) {
+                if (status === 'matched') {
+                    return {
+                        card: 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-center transition-colors',
+                        text: 'text-emerald-700 font-bold',
+                        label: 'مطابق'
+                    };
+                }
+                if (status === 'shortage') {
+                    return {
+                        card: 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 text-center transition-colors',
+                        text: 'text-rose-700 font-bold',
+                        label: 'عجز'
+                    };
+                }
+                if (status === 'surplus') {
+                    return {
+                        card: 'rounded-2xl p-4 border-2 border-blue-300 bg-blue-50 text-blue-900 text-center transition-colors',
+                        text: 'text-blue-700 font-bold',
+                        label: 'زيادة'
+                    };
+                }
+                return {
+                    card: 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-slate-700 text-center transition-colors',
+                    text: 'text-slate-400',
+                    label: 'في انتظار الإدخال'
+                };
+            }
 
-                if (state.isDemoGhawali) {
-                    gBadge.textContent = 'تجريبي';
-                    gBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold';
+            function renderBadgesAndNotice() {
+                const session = getActiveSession();
+                const invBadge = document.getElementById('inventoryStatusBadge');
+                const invName = document.getElementById('inventoryFileName');
+                const demoBanner = document.getElementById('demoNoticeBanner');
+                const stockBadge = document.getElementById('stockStatusBadge');
+                const stockName = document.getElementById('stockFileName');
+
+                if (session) {
+                    invName.textContent = session.fileName;
+                    if (session.isDemo) {
+                        invBadge.textContent = 'تجريبي';
+                        invBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap';
+                        demoBanner.classList.remove('hidden');
+                    } else {
+                        invBadge.textContent = session.items.length + ' صنف';
+                        invBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-semibold whitespace-nowrap';
+                        demoBanner.classList.add('hidden');
+                    }
+                    document.getElementById('tableSessionTitle').textContent = 'جدول ملخص أصناف: ' + stripExtension(session.fileName);
                 } else {
-                    gBadge.textContent = state.items.length + ' صنف';
-                    gBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-semibold';
+                    invName.textContent = 'لم يتم رفع ملف جرد بعد';
+                    invBadge.textContent = 'فارغ';
+                    invBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 font-semibold whitespace-nowrap';
+                    demoBanner.classList.add('hidden');
+                    document.getElementById('tableSessionTitle').textContent = 'جدول ملخص الأصناف';
                 }
 
-                if (state.isDemoStock) {
-                    sBadge.textContent = 'تجريبي';
-                    sBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold';
+                stockName.textContent = appState.stockFileName || 'لم يتم رفع ملف مرجعي';
+                if (appState.isDemoStock) {
+                    stockBadge.textContent = 'تجريبي';
+                    stockBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap';
                 } else {
-                    sBadge.textContent = Object.keys(state.stockMap).length + ' صنف';
-                    sBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+                    stockBadge.textContent = Object.keys(appState.stockMap).length + ' صنف';
+                    stockBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap';
                 }
             }
 
+            function renderSessionsBar() {
+                const bar = document.getElementById('sessionsListBar');
+                bar.innerHTML = '';
+                const keys = Object.keys(appState.sessions);
+                if (keys.length === 0) {
+                    bar.innerHTML = '<span class="text-xs text-slate-400 font-medium">لا توجد جلسات محفوظة حالياً. ارفع ملف جرد للبدء.</span>';
+                    return;
+                }
+
+                keys.forEach(name => {
+                    const s = appState.sessions[name];
+                    const isActive = name === appState.activeSessionName;
+                    const countedCount = s.items.filter(i => i.counted).length;
+                    const totalCount = s.items.length;
+
+                    const wrap = document.createElement('div');
+                    wrap.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${
+                        isActive
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300'
+                    }`;
+
+                    const switchBtn = document.createElement('button');
+                    switchBtn.type = 'button';
+                    switchBtn.className = 'flex items-center gap-2';
+                    switchBtn.innerHTML = `<span>${stripExtension(name)}</span><span class="px-1.5 py-0.5 rounded-md text-[10px] ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-700'}">${countedCount}/${totalCount}</span>`;
+                    switchBtn.addEventListener('click', () => {
+                        appState.activeSessionName = name;
+                        saveState();
+                        renderAll();
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'حذف هذه الجلسة فقط';
+                    delBtn.className = `mr-1 rounded-full w-5 h-5 flex items-center justify-center transition ${isActive ? 'hover:bg-indigo-500 text-indigo-100' : 'hover:bg-rose-100 text-slate-400 hover:text-rose-600'}`;
+                    delBtn.textContent = '×';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        delete appState.sessions[name];
+                        if (appState.activeSessionName === name) {
+                            const remainingKeys = Object.keys(appState.sessions);
+                            appState.activeSessionName = remainingKeys.length > 0 ? remainingKeys[0] : '';
+                        }
+                        saveState();
+                        renderAll();
+                        showToast('تم حذف جلسة: ' + stripExtension(name), 'info');
+                    });
+
+                    wrap.appendChild(switchBtn);
+                    wrap.appendChild(delBtn);
+                    bar.appendChild(wrap);
+                });
+            }
+
             function renderStats() {
-                const total = state.items.length;
+                const session = getActiveSession();
+                const items = session ? session.items : [];
+                const total = items.length;
                 let counted = 0, matched = 0, shortage = 0, surplus = 0;
 
-                state.items.forEach(item => {
+                items.forEach(item => {
                     if (item.counted) {
                         counted++;
                         const d = calculateItemDiff(item);
-                        if (d.status === 'matched') matched++;
-                        else if (d.status === 'shortage') shortage++;
-                        else if (d.status === 'surplus') surplus++;
+                        if (d.overallStatus === 'matched') matched++;
+                        else if (d.overallStatus === 'shortage') shortage++;
+                        else if (d.overallStatus === 'surplus') surplus++;
                     }
                 });
 
@@ -568,71 +681,73 @@
             }
 
             function updateLiveDiffPreview() {
-                const card = document.getElementById('diffDisplayCard');
-                const statusText = document.getElementById('diffStatusText');
-                const valText = document.getElementById('diffValueText');
-                const unitLabel = document.getElementById('diffUnitLabel');
+                const packsCard = document.getElementById('diffPacksCard');
+                const packsVal = document.getElementById('diffPacksValue');
+                const packsStatus = document.getElementById('diffPacksStatus');
 
-                if (state.items.length === 0) {
-                    card.className = 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4';
-                    statusText.textContent = 'لا توجد أصناف';
-                    valText.textContent = '--';
-                    unitLabel.textContent = '';
+                const unitsCard = document.getElementById('diffUnitsCard');
+                const unitsVal = document.getElementById('diffUnitsValue');
+                const unitsStatus = document.getElementById('diffUnitsStatus');
+
+                const session = getActiveSession();
+                if (!session || session.items.length === 0) {
+                    const neutral = getDiffStyle('pending');
+                    packsCard.className = neutral.card;
+                    packsVal.textContent = '--';
+                    packsStatus.textContent = 'لا توجد أصناف';
+                    unitsCard.className = neutral.card;
+                    unitsVal.textContent = '--';
+                    unitsStatus.textContent = 'لا توجد أصناف';
                     return;
                 }
 
-                const packsRaw = document.getElementById('actualPacksInput').value;
-                const unitsRaw = document.getElementById('actualUnitsInput').value;
-                const convRaw = document.getElementById('conversionFactorInput').value;
+                const pRaw = document.getElementById('actualPacksInput').value;
+                const uRaw = document.getElementById('actualUnitsInput').value;
 
-                if (packsRaw === '' && unitsRaw === '') {
-                    card.className = 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 text-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4';
-                    statusText.textContent = 'أدخل الكمية الفعلية لحساب الفرق';
-                    valText.textContent = '--';
-                    unitLabel.textContent = 'عبوات / وحدات';
+                if (pRaw === '' && uRaw === '') {
+                    const neutral = getDiffStyle('pending');
+                    packsCard.className = neutral.card;
+                    packsVal.textContent = '--';
+                    packsStatus.textContent = 'في انتظار الإدخال';
+                    unitsCard.className = neutral.card;
+                    unitsVal.textContent = '--';
+                    unitsStatus.textContent = 'في انتظار الإدخال';
                     return;
                 }
 
-                const item = state.items[state.currentIndex];
-                const temp = {
+                const item = session.items[session.currentIndex];
+                const diff = calculateItemDiff({
                     bookPacks: item.bookPacks,
                     bookUnits: item.bookUnits,
-                    actualPacks: packsRaw === '' ? 0 : parseNum(packsRaw),
-                    actualUnits: unitsRaw === '' ? 0 : parseNum(unitsRaw),
-                    conversionFactor: convRaw === '' ? null : parseNum(convRaw),
+                    actualPacks: pRaw === '' ? 0 : parseNum(pRaw),
+                    actualUnits: uRaw === '' ? 0 : parseNum(uRaw),
                     counted: true
-                };
+                });
 
-                const diff = calculateItemDiff(temp);
-                valText.textContent = diff.displayText;
-                unitLabel.textContent = diff.isConverted ? 'إجمالي الوحدات' : 'فرق العبوات / الوحدات';
+                const pStyle = getDiffStyle(diff.packsStatus);
+                packsCard.className = pStyle.card;
+                packsVal.textContent = formatSigned(diff.diffPacks);
+                packsStatus.textContent = pStyle.label;
 
-                if (diff.status === 'matched') {
-                    card.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-4';
-                    statusText.textContent = 'مطابق للرصيد الدفتري';
-                } else if (diff.status === 'shortage') {
-                    card.className = 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-4';
-                    statusText.textContent = 'يوجد عجز في الصنف';
-                } else {
-                    card.className = 'rounded-2xl p-4 border-2 border-blue-300 bg-blue-50 text-blue-900 flex flex-col sm:flex-row items-center justify-between gap-4';
-                    statusText.textContent = 'يوجد زيادة في الصنف';
-                }
+                const uStyle = getDiffStyle(diff.unitsStatus);
+                unitsCard.className = uStyle.card;
+                unitsVal.textContent = formatSigned(diff.diffUnits);
+                unitsStatus.textContent = uStyle.label;
             }
 
             function renderActiveItem() {
-                const total = state.items.length;
+                const session = getActiveSession();
                 const posBadge = document.getElementById('itemPositionBadge');
 
-                if (total === 0) {
+                if (!session || session.items.length === 0) {
                     posBadge.textContent = '0 من 0';
                     document.getElementById('activeItemCode').textContent = '---';
-                    document.getElementById('activeItemName').textContent = 'لا توجد أصناف، ارفع ملف غوالي.xlsx للبدء';
+                    document.getElementById('activeItemName').textContent = 'ارفع ملف جرد للبدء';
                     document.getElementById('activeBookPacks').textContent = '0';
                     document.getElementById('activeBookUnits').textContent = '0';
                     document.getElementById('stockRefBox').classList.add('hidden');
                     document.getElementById('actualPacksInput').value = '';
                     document.getElementById('actualUnitsInput').value = '';
-                    document.getElementById('conversionFactorInput').value = '';
                     const badge = document.getElementById('activeItemStatusBadge');
                     badge.textContent = 'لا يوجد';
                     badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-700 text-slate-200';
@@ -640,40 +755,40 @@
                     return;
                 }
 
-                if (state.currentIndex < 0) state.currentIndex = 0;
-                if (state.currentIndex >= total) state.currentIndex = total - 1;
+                const total = session.items.length;
+                if (session.currentIndex < 0) session.currentIndex = 0;
+                if (session.currentIndex >= total) session.currentIndex = total - 1;
 
-                const item = state.items[state.currentIndex];
-                posBadge.textContent = (state.currentIndex + 1) + ' من ' + total;
+                const item = session.items[session.currentIndex];
+                posBadge.textContent = (session.currentIndex + 1) + ' من ' + total;
                 document.getElementById('activeItemCode').textContent = item.code || '---';
                 document.getElementById('activeItemName').textContent = item.name || '---';
                 document.getElementById('activeBookPacks').textContent = parseNum(item.bookPacks);
                 document.getElementById('activeBookUnits').textContent = parseNum(item.bookUnits);
 
-                // Stock reference lookup
+                // Lookup in Stock reference DB (read-only reference)
                 const stockRefBox = document.getElementById('stockRefBox');
                 const stockRefText = document.getElementById('stockRefText');
-                const stockMatch = state.stockMap[normalizeCode(item.code)];
+                const stockMatch = appState.stockMap[normalizeCode(item.code)];
                 if (stockMatch) {
                     stockRefBox.classList.remove('hidden');
-                    stockRefText.textContent = 'موجود (' + stockMatch.name + ')';
+                    stockRefText.textContent = stockMatch.name;
                 } else {
                     stockRefBox.classList.add('hidden');
                 }
 
                 document.getElementById('actualPacksInput').value = item.actualPacks !== null && item.actualPacks !== undefined ? item.actualPacks : '';
                 document.getElementById('actualUnitsInput').value = item.actualUnits !== null && item.actualUnits !== undefined ? item.actualUnits : '';
-                document.getElementById('conversionFactorInput').value = item.conversionFactor !== null && item.conversionFactor !== undefined ? item.conversionFactor : '';
 
                 const statusBadge = document.getElementById('activeItemStatusBadge');
                 const diff = calculateItemDiff(item);
-                if (diff.status === 'matched') {
+                if (diff.overallStatus === 'matched') {
                     statusBadge.textContent = 'مطابق';
                     statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500 text-white';
-                } else if (diff.status === 'shortage') {
+                } else if (diff.overallStatus === 'shortage') {
                     statusBadge.textContent = 'عجز';
                     statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-rose-500 text-white';
-                } else if (diff.status === 'surplus') {
+                } else if (diff.overallStatus === 'surplus') {
                     statusBadge.textContent = 'زيادة';
                     statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-blue-500 text-white';
                 } else {
@@ -684,44 +799,56 @@
                 updateLiveDiffPreview();
             }
 
+            function renderFilterButtons() {
+                const session = getActiveSession();
+                const currentFilter = session ? (session.filter || 'all') : 'all';
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    if (btn.dataset.filter === currentFilter) {
+                        btn.classList.add('bg-slate-900', 'text-white');
+                    } else {
+                        btn.classList.remove('bg-slate-900', 'text-white');
+                    }
+                });
+            }
+
             function renderTable() {
                 const tbody = document.getElementById('summaryTableBody');
                 tbody.innerHTML = '';
+                const session = getActiveSession();
 
+                if (!session || session.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف في الجلسة الحالية.</td></tr>';
+                    return;
+                }
+
+                const filter = session.filter || 'all';
                 const filtered = [];
-                for (let i = 0; i < state.items.length; i++) {
-                    const item = state.items[i];
+                for (let i = 0; i < session.items.length; i++) {
+                    const item = session.items[i];
                     const diff = calculateItemDiff(item);
                     let include = false;
-                    if (state.filter === 'all') include = true;
-                    else if (state.filter === 'counted') include = item.counted;
-                    else if (state.filter === 'pending') include = !item.counted;
-                    else include = diff.status === state.filter;
+                    if (filter === 'all') include = true;
+                    else if (filter === 'counted') include = item.counted;
+                    else if (filter === 'pending') include = !item.counted;
+                    else include = diff.overallStatus === filter;
                     if (include) filtered.push({ item, idx: i, diff });
                 }
 
                 if (filtered.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف مطابقة للفلتر الحالي.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400 font-semibold">لا توجد أصناف مطابقة للفلتر الحالي.</td></tr>';
                     return;
                 }
 
                 const fragment = document.createDocumentFragment();
-                filtered.forEach(entry => {
-                    const { item, idx, diff } = entry;
-                    const isActive = idx === state.currentIndex;
-                    let badgeClass = 'bg-amber-100 text-amber-800';
-                    let diffTextClass = 'text-slate-400';
+                filtered.forEach(({ item, idx, diff }) => {
+                    const isActive = idx === session.currentIndex;
+                    const pStyle = getDiffStyle(diff.packsStatus);
+                    const uStyle = getDiffStyle(diff.unitsStatus);
 
-                    if (diff.status === 'matched') {
-                        badgeClass = 'bg-emerald-100 text-emerald-800';
-                        diffTextClass = 'text-emerald-700 font-bold';
-                    } else if (diff.status === 'shortage') {
-                        badgeClass = 'bg-rose-100 text-rose-800';
-                        diffTextClass = 'text-rose-700 font-bold';
-                    } else if (diff.status === 'surplus') {
-                        badgeClass = 'bg-blue-100 text-blue-800';
-                        diffTextClass = 'text-blue-700 font-bold';
-                    }
+                    let badgeClass = 'bg-amber-100 text-amber-800';
+                    if (diff.overallStatus === 'matched') badgeClass = 'bg-emerald-100 text-emerald-800';
+                    else if (diff.overallStatus === 'shortage') badgeClass = 'bg-rose-100 text-rose-800';
+                    else if (diff.overallStatus === 'surplus') badgeClass = 'bg-blue-100 text-blue-800';
 
                     const tr = document.createElement('tr');
                     tr.className = `cursor-pointer hover:bg-indigo-50/70 transition ${isActive ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : ''}`;
@@ -731,13 +858,14 @@
                         <td class="px-4 py-3 font-semibold text-slate-800">${item.name}</td>
                         <td class="px-4 py-3 text-center font-mono text-slate-600">${parseNum(item.bookPacks)} / ${parseNum(item.bookUnits)}</td>
                         <td class="px-4 py-3 text-center font-mono font-semibold text-slate-800">${item.counted ? (parseNum(item.actualPacks) + ' / ' + parseNum(item.actualUnits)) : '--'}</td>
-                        <td class="px-4 py-3 text-center font-mono text-xs ${diffTextClass}">${diff.displayText}</td>
+                        <td class="px-4 py-3 text-center font-mono text-sm ${pStyle.text}">${diff.counted ? formatSigned(diff.diffPacks) : '--'}</td>
+                        <td class="px-4 py-3 text-center font-mono text-sm ${uStyle.text}">${diff.counted ? formatSigned(diff.diffUnits) : '--'}</td>
                         <td class="px-4 py-3 text-center">
-                            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${diff.label}</span>
+                            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${diff.overallLabel}</span>
                         </td>
                     `;
                     tr.addEventListener('click', () => {
-                        state.currentIndex = idx;
+                        session.currentIndex = idx;
                         renderActiveItem();
                         renderTable();
                         const target = document.getElementById('quickSearchInput');
@@ -751,13 +879,14 @@
             }
 
             function renderAll() {
-                renderBadges();
+                renderBadgesAndNotice();
+                renderSessionsBar();
                 renderStats();
+                renderFilterButtons();
                 renderActiveItem();
                 renderTable();
             }
 
-            // Excel File Reader
             function readExcelFile(file, callback) {
                 const reader = new FileReader();
                 reader.onload = function (e) {
@@ -777,29 +906,29 @@
                 reader.readAsArrayBuffer(file);
             }
 
-            // Save current item count
             function saveCurrentItem(moveNext) {
-                if (state.items.length === 0) return;
-                const packsRaw = document.getElementById('actualPacksInput').value;
-                const unitsRaw = document.getElementById('actualUnitsInput').value;
-                const convRaw = document.getElementById('conversionFactorInput').value;
+                const session = getActiveSession();
+                if (!session || session.items.length === 0) return;
 
-                if (packsRaw === '' && unitsRaw === '') {
+                const pRaw = document.getElementById('actualPacksInput').value;
+                const uRaw = document.getElementById('actualUnitsInput').value;
+
+                if (pRaw === '' && uRaw === '') {
                     showToast('يرجى إدخال الكمية الفعلية (عبوات أو وحدات) أولاً.', 'warning');
                     return;
                 }
 
-                const item = state.items[state.currentIndex];
-                item.actualPacks = packsRaw === '' ? 0 : parseNum(packsRaw);
-                item.actualUnits = unitsRaw === '' ? 0 : parseNum(unitsRaw);
-                item.conversionFactor = convRaw === '' ? null : parseNum(convRaw);
+                const item = session.items[session.currentIndex];
+                item.actualPacks = pRaw === '' ? 0 : parseNum(pRaw);
+                item.actualUnits = uRaw === '' ? 0 : parseNum(uRaw);
                 item.counted = true;
+                session.updatedAt = new Date().toISOString();
 
                 saveState();
                 showToast('تم حفظ جرد: ' + item.name, 'success');
 
-                if (moveNext && state.currentIndex < state.items.length - 1) {
-                    state.currentIndex++;
+                if (moveNext && session.currentIndex < session.items.length - 1) {
+                    session.currentIndex++;
                 }
                 renderAll();
 
@@ -808,20 +937,19 @@
                 }
             }
 
-            // Bind Events
             function bindEvents() {
-                // Upload Ghawali
-                document.getElementById('ghawaliFileInput').addEventListener('change', function (e) {
+                // Upload Variable Inventory File (creates/switches session by filename)
+                document.getElementById('inventoryFileInput').addEventListener('change', function (e) {
                     const file = e.target.files[0];
                     if (!file) return;
                     readExcelFile(file, (err, rows) => {
                         if (err || !rows || rows.length === 0) {
-                            showToast('تعذر قراءة ملف الغوالي أو أن الملف فارغ.', 'error');
+                            showToast('تعذر قراءة ملف الجرد أو أن الملف فارغ.', 'error');
                             return;
                         }
                         const newItems = [];
                         rows.forEach(row => {
-                            const code = normalizeCode(findColumnValue(row, ['كود الصنف', 'كود', 'code']));
+                            const code = normalizeCode(findColumnValue(row, ['كود الصنف', 'الكود', 'كود', 'code']));
                             const name = String(findColumnValue(row, ['إسم الصنف', 'اسم الصنف', 'الاسم', 'name']) || '').trim();
                             if (!code && !name) return;
                             const bookPacks = parseNum(findColumnValue(row, ['الرصيد - عبوات', 'رصيد عبوات', 'عبوات']));
@@ -829,32 +957,61 @@
                             newItems.push({
                                 code: code || name,
                                 name: name || code,
-                                bookPacks: bookPacks,
-                                bookUnits: bookUnits,
+                                bookPacks,
+                                bookUnits,
                                 actualPacks: null,
                                 actualUnits: null,
-                                conversionFactor: null,
                                 counted: false
                             });
                         });
 
                         if (newItems.length === 0) {
-                            showToast('لم يتم العثور على أعمدة صالحة في ملف الغوالي.', 'warning');
+                            showToast('لم يتم العثور على أعمدة صالحة في ملف الجرد.', 'warning');
                             return;
                         }
 
-                        state.items = newItems;
-                        state.ghawaliFileName = file.name;
-                        state.isDemoGhawali = false;
-                        state.currentIndex = 0;
+                        // Remove demo session automatically once user uploads a real file
+                        if (appState.sessions[DEMO_SESSION_NAME] && appState.sessions[DEMO_SESSION_NAME].isDemo) {
+                            delete appState.sessions[DEMO_SESSION_NAME];
+                        }
+
+                        const fileName = file.name;
+                        const existingSession = appState.sessions[fileName];
+
+                        // Preserve previously counted values if same filename is re-uploaded
+                        if (existingSession && !existingSession.isDemo) {
+                            const prevMap = {};
+                            existingSession.items.forEach(it => {
+                                prevMap[normalizeCode(it.code)] = it;
+                            });
+                            newItems.forEach(it => {
+                                const prev = prevMap[normalizeCode(it.code)];
+                                if (prev && prev.counted) {
+                                    it.actualPacks = prev.actualPacks;
+                                    it.actualUnits = prev.actualUnits;
+                                    it.counted = true;
+                                }
+                            });
+                        }
+
+                        appState.sessions[fileName] = {
+                            fileName: fileName,
+                            isDemo: false,
+                            items: newItems,
+                            currentIndex: 0,
+                            filter: 'all',
+                            updatedAt: new Date().toISOString()
+                        };
+                        appState.activeSessionName = fileName;
+
                         saveState();
                         renderAll();
-                        showToast('تم تحميل قائمة الغوالي بنجاح (' + newItems.length + ' صنف).', 'success');
+                        showToast('تم تحميل جلسة "' + stripExtension(fileName) + '" (' + newItems.length + ' صنف).', 'success');
                     });
                     e.target.value = '';
                 });
 
-                // Upload Stock DB
+                // Upload Stock Reference Database (strictly reference only)
                 document.getElementById('stockFileInput').addEventListener('change', function (e) {
                     const file = e.target.files[0];
                     if (!file) return;
@@ -865,25 +1022,25 @@
                         }
                         const newStockMap = {};
                         rows.forEach(row => {
-                            const code = normalizeCode(findColumnValue(row, ['كود الصنف', 'كود', 'code']));
+                            const code = normalizeCode(findColumnValue(row, ['كود الصنف', 'الكود', 'كود', 'code']));
                             const name = String(findColumnValue(row, ['إسم الصنف', 'اسم الصنف', 'الاسم', 'name']) || '').trim();
                             if (!code && !name) return;
                             const key = code || name;
                             newStockMap[key] = { code: key, name: name || key };
                         });
 
-                        state.stockMap = newStockMap;
-                        state.stockFileName = file.name;
-                        state.isDemoStock = false;
+                        appState.stockMap = newStockMap;
+                        appState.stockFileName = file.name;
+                        appState.isDemoStock = false;
                         saveState();
                         renderAll();
-                        showToast('تم تحديث قاعدة بيانات Stock (' + Object.keys(newStockMap).length + ' صنف).', 'success');
+                        showToast('تم تحديث قاعدة بيانات Stock المرجعية (' + Object.keys(newStockMap).length + ' صنف).', 'success');
                     });
                     e.target.value = '';
                 });
 
-                // Live calculation listeners
-                ['actualPacksInput', 'actualUnitsInput', 'conversionFactorInput'].forEach(id => {
+                // Live diff inputs
+                ['actualPacksInput', 'actualUnitsInput'].forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('input', updateLiveDiffPreview);
                     el.addEventListener('keydown', e => {
@@ -894,75 +1051,64 @@
                     });
                 });
 
-                // Save & Clear buttons
                 document.getElementById('saveAndNextBtn').addEventListener('click', () => saveCurrentItem(true));
                 document.getElementById('saveOnlyBtn').addEventListener('click', () => saveCurrentItem(false));
                 document.getElementById('clearItemCountBtn').addEventListener('click', () => {
-                    if (state.items.length === 0) return;
-                    const item = state.items[state.currentIndex];
+                    const session = getActiveSession();
+                    if (!session || session.items.length === 0) return;
+                    const item = session.items[session.currentIndex];
                     item.actualPacks = null;
                     item.actualUnits = null;
-                    item.conversionFactor = null;
                     item.counted = false;
                     saveState();
                     renderAll();
                     showToast('تم مسح جرد الصنف الحالي.', 'info');
                 });
 
-                // Prev / Next
+                // Navigation
                 document.getElementById('prevItemBtn').addEventListener('click', () => {
-                    if (state.currentIndex > 0) {
-                        state.currentIndex--;
+                    const session = getActiveSession();
+                    if (session && session.currentIndex > 0) {
+                        session.currentIndex--;
                         renderActiveItem();
                         renderTable();
                     }
                 });
                 document.getElementById('nextItemBtn').addEventListener('click', () => {
-                    if (state.currentIndex < state.items.length - 1) {
-                        state.currentIndex++;
+                    const session = getActiveSession();
+                    if (session && session.currentIndex < session.items.length - 1) {
+                        session.currentIndex++;
                         renderActiveItem();
                         renderTable();
                     }
                 });
 
-                // Quick Search Dropdown
+                // Search strictly inside current inventory session
                 const searchInput = document.getElementById('quickSearchInput');
                 const searchDropdown = document.getElementById('searchDropdown');
 
                 searchInput.addEventListener('input', () => {
                     const q = normalizeText(searchInput.value);
-                    if (!q) {
+                    const session = getActiveSession();
+                    if (!q || !session) {
                         searchDropdown.classList.add('hidden');
                         return;
                     }
 
-                    const ghawaliMatches = [];
-                    const existingCodes = {};
-                    for (let i = 0; i < state.items.length; i++) {
-                        const item = state.items[i];
-                        existingCodes[normalizeCode(item.code)] = true;
-                        if (ghawaliMatches.length < 15 &&
-                            (normalizeText(item.code).includes(q) || normalizeText(item.name).includes(q))) {
-                            ghawaliMatches.push({ item, idx: i });
+                    const matches = [];
+                    for (let i = 0; i < session.items.length; i++) {
+                        const item = session.items[i];
+                        if (normalizeText(item.code).includes(q) || normalizeText(item.name).includes(q)) {
+                            matches.push({ item, idx: i });
+                            if (matches.length >= 20) break;
                         }
                     }
 
-                    const stockOnlyMatches = [];
-                    const stockKeys = Object.keys(state.stockMap);
-                    for (let i = 0; i < stockKeys.length; i++) {
-                        const s = state.stockMap[stockKeys[i]];
-                        if (!existingCodes[normalizeCode(s.code)] &&
-                            (normalizeText(s.code).includes(q) || normalizeText(s.name).includes(q))) {
-                            stockOnlyMatches.push(s);
-                            if (stockOnlyMatches.length >= 10) break;
-                        }
-                    }
-
-                    if (ghawaliMatches.length === 0 && stockOnlyMatches.length === 0) {
-                        searchDropdown.innerHTML = '<div class="p-3 text-sm text-slate-400 text-center">لا توجد نتائج مطابقة</div>';
+                    if (matches.length === 0) {
+                        searchDropdown.innerHTML = '<div class="p-3 text-sm text-slate-400 text-center">لا توجد نتائج داخل ملف الجرد الحالي</div>';
                     } else {
-                        let html = ghawaliMatches.map(({ item, idx }) => `
-                            <div data-idx="${idx}" class="search-ghawali-item p-3 hover:bg-indigo-50 cursor-pointer flex items-center justify-between gap-2 transition">
+                        searchDropdown.innerHTML = matches.map(({ item, idx }) => `
+                            <div data-idx="${idx}" class="search-item p-3 hover:bg-indigo-50 cursor-pointer flex items-center justify-between gap-2 transition">
                                 <div>
                                     <span class="font-mono text-xs font-bold text-indigo-600 ml-2">${item.code}</span>
                                     <span class="text-sm font-semibold text-slate-800">${item.name}</span>
@@ -971,51 +1117,13 @@
                             </div>
                         `).join('');
 
-                        if (stockOnlyMatches.length > 0) {
-                            html += '<div class="px-3 py-1.5 bg-amber-50 text-[11px] font-bold text-amber-800">أصناف من قاعدة بيانات Stock فقط:</div>';
-                            html += stockOnlyMatches.map(s => `
-                                <div data-code="${s.code}" class="search-stock-item p-3 hover:bg-amber-50 cursor-pointer flex items-center justify-between gap-2 transition">
-                                    <div>
-                                        <span class="font-mono text-xs font-bold text-amber-700 ml-2">${s.code}</span>
-                                        <span class="text-sm font-semibold text-slate-700">${s.name}</span>
-                                    </div>
-                                    <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-1 rounded-lg shrink-0">+ إضافة للجرد</span>
-                                </div>
-                            `).join('');
-                        }
-
-                        searchDropdown.innerHTML = html;
-
-                        searchDropdown.querySelectorAll('.search-ghawali-item').forEach(el => {
+                        searchDropdown.querySelectorAll('.search-item').forEach(el => {
                             el.addEventListener('click', () => {
-                                state.currentIndex = parseInt(el.dataset.idx, 10);
+                                session.currentIndex = parseInt(el.dataset.idx, 10);
                                 searchInput.value = '';
                                 searchDropdown.classList.add('hidden');
                                 renderActiveItem();
                                 renderTable();
-                            });
-                        });
-
-                        searchDropdown.querySelectorAll('.search-stock-item').forEach(el => {
-                            el.addEventListener('click', () => {
-                                const s = state.stockMap[el.dataset.code];
-                                if (!s) return;
-                                state.items.push({
-                                    code: s.code,
-                                    name: s.name,
-                                    bookPacks: 0,
-                                    bookUnits: 0,
-                                    actualPacks: null,
-                                    actualUnits: null,
-                                    conversionFactor: null,
-                                    counted: false
-                                });
-                                state.currentIndex = state.items.length - 1;
-                                searchInput.value = '';
-                                searchDropdown.classList.add('hidden');
-                                saveState();
-                                renderAll();
-                                showToast('تمت إضافة الصنف من Stock إلى قائمة الجرد.', 'info');
                             });
                         });
                     }
@@ -1031,22 +1139,22 @@
                 // Filters
                 document.querySelectorAll('.filter-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        document.querySelectorAll('.filter-btn').forEach(b => {
-                            b.classList.remove('bg-slate-900', 'text-white');
-                        });
-                        btn.classList.add('bg-slate-900', 'text-white');
-                        state.filter = btn.dataset.filter;
+                        const session = getActiveSession();
+                        if (!session) return;
+                        session.filter = btn.dataset.filter;
+                        renderFilterButtons();
                         renderTable();
                     });
                 });
 
-                // Export Excel
+                // Export Excel named automatically after current session file + date
                 document.getElementById('exportBtn').addEventListener('click', () => {
-                    if (state.items.length === 0) {
-                        showToast('لا توجد بيانات لتصديرها.', 'warning');
+                    const session = getActiveSession();
+                    if (!session || session.items.length === 0) {
+                        showToast('لا توجد بيانات لتصديرها في الجلسة الحالية.', 'warning');
                         return;
                     }
-                    const rows = state.items.map((item, idx) => {
+                    const rows = session.items.map((item, idx) => {
                         const diff = calculateItemDiff(item);
                         return {
                             'م': idx + 1,
@@ -1056,9 +1164,9 @@
                             'الرصيد الدفتري - وحدات': parseNum(item.bookUnits),
                             'الجرد الفعلي - عبوات': item.counted ? parseNum(item.actualPacks) : '',
                             'الجرد الفعلي - وحدات': item.counted ? parseNum(item.actualUnits) : '',
-                            'معامل التحويل': item.conversionFactor || '',
-                            'الفرق': diff.displayText,
-                            'الحالة': diff.label
+                            'فرق العبوات': diff.counted ? diff.diffPacks : '',
+                            'فرق الوحدات': diff.counted ? diff.diffUnits : '',
+                            'الحالة': diff.overallLabel
                         };
                     });
                     const ws = XLSX.utils.json_to_sheet(rows);
@@ -1066,8 +1174,9 @@
                     const wb = XLSX.utils.book_new();
                     XLSX.utils.book_append_sheet(wb, ws, 'تقرير الجرد');
                     const dateStr = new Date().toISOString().slice(0, 10);
-                    XLSX.writeFile(wb, `تقرير_جرد_الغوالي_${dateStr}.xlsx`);
-                    showToast('تم تصدير تقرير Excel بنجاح.', 'success');
+                    const baseName = stripExtension(session.fileName);
+                    XLSX.writeFile(wb, `تقرير_جرد_${baseName}_${dateStr}.xlsx`);
+                    showToast(`تم تصدير: تقرير_جرد_${baseName}_${dateStr}.xlsx`, 'success');
                 });
 
                 // Reset Demo
@@ -1077,25 +1186,21 @@
                     showToast('تم تحميل البيانات التجريبية.', 'info');
                 });
 
-                // Clear All Data
-                document.getElementById('clearDataBtn').addEventListener('click', () => {
+                // Clear all data & sessions
+                document.getElementById('clearAllDataBtn').addEventListener('click', () => {
                     localStorage.removeItem(STORAGE_KEY);
-                    state = {
-                        ghawaliFileName: '',
+                    appState = {
                         stockFileName: '',
-                        isDemoGhawali: false,
                         isDemoStock: false,
                         stockMap: {},
-                        items: [],
-                        currentIndex: 0,
-                        filter: 'all'
+                        activeSessionName: '',
+                        sessions: {}
                     };
                     renderAll();
-                    showToast('تم مسح البيانات وإعادة التعيين بنجاح.', 'info');
+                    showToast('تم مسح جميع الجلسات والبيانات بنجاح.', 'info');
                 });
             }
 
-            // Initialize App
             document.addEventListener('DOMContentLoaded', function () {
                 if (!loadState()) {
                     initDemoData();
